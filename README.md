@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="aio.png" alt="AiO-Free logo" width="96" height="96">
+  <img src="logo.png" alt="AiO-Free logo" width="96" height="96">
 </p>
 
 # AiO-Free — Standalone qBittorrent Search Plugin
@@ -15,7 +15,8 @@
 ## Contents
 
 - `aio_free.py` — complete standalone qBittorrent search plugin (code + 67 built-in tracker definitions).
-- `aio.ico`, `AiO16.png`, `aio.png` — plugin icon and logo.
+- `aio_free.png` — 16×16 PNG qBittorrent search-engine icon (placed alongside `aio_free.py` in `nova3/engines/`).
+- `logo.png` — repository logo.
 - [`PRIVACY.md`](PRIVACY.md) — network and privacy disclosure.
 - [`CHECKSUMS.txt`](CHECKSUMS.txt) — SHA-256 checksums of repository files.
 - [`LICENSE`](LICENSE) — MIT License.
