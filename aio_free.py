@@ -376,10 +376,82 @@ def _n_over():
 		st = _cst.get(eng)
 		return bool(st and st.get('raw', 0) >= _NLIMIT)
 
+def _trim_magnet_safe(link, max_len=2000):
+	s = str(link or '').strip()
+	if not s.lower().startswith('magnet:?'):
+		return _clean_str(s, max_len)
+	if len(s) <= max_len:
+		return s
+	query = s[8:]
+	xts = []
+	seen_xt = set()
+	sos = []
+	dn_raw = ''
+	tail_parts = []
+	for seg in query.split('&'):
+		if not seg or '=' not in seg:
+			continue
+		k, v = seg.split('=', 1)
+		kl = k.strip().lower()
+		if not kl or not v:
+			continue
+		if kl == 'xt':
+			vl = v.lower()
+			if vl not in seen_xt:
+				seen_xt.add(vl)
+				xts.append('xt=' + v)
+		elif kl == 'so':
+			sos.append('so=' + v)
+		elif kl == 'dn':
+			if not dn_raw:
+				dn_raw = v
+		else:
+			tail_parts.append(k + '=' + v)
+	if not xts:
+		res = 'magnet:?'
+		for idx, seg in enumerate(query.split('&')):
+			if not seg or '=' not in seg:
+				continue
+			cand = res + (seg if res == 'magnet:?' else '&' + seg)
+			if len(cand) <= max_len:
+				res = cand
+			else:
+				break
+		return res if len(res) > 8 else _clean_str(s, max_len)
+	prefix = 'magnet:?' + '&'.join(xts + sos)
+	dn_part = ''
+	if dn_raw:
+		dn_part = 'dn=' + dn_raw
+		if len(prefix) + 1 + len(dn_part) > max_len:
+			avail = max_len - len(prefix) - 4
+			if avail > 0:
+				raw_txt = unquote(dn_raw.replace('+', ' '))
+				while raw_txt:
+					enc = quote(raw_txt, safe='')
+					if len(enc) <= avail:
+						dn_part = 'dn=' + enc
+						break
+					step = max(1, len(raw_txt) // 4) if len(enc) > avail * 2 else 1
+					raw_txt = raw_txt[:-step]
+				else:
+					dn_part = ''
+			else:
+				dn_part = ''
+	res = prefix + ('&' + dn_part if dn_part else '')
+	for part in tail_parts:
+		if len(res) + 1 + len(part) <= max_len:
+			res += '&' + part
+		else:
+			break
+	return res[:max_len]
+
 def prettyPrinter(dictionary):
 	global _dedup
-	link = _clean_str(dictionary.get('link') or '', 2000)
-	if not link or not (link.startswith('magnet:?') or link.startswith('http://') or link.startswith('https://')):
+	raw_link = _clean_str(dictionary.get('link') or '', 16000)
+	if not raw_link or not (raw_link.startswith('magnet:?') or raw_link.startswith('http://') or raw_link.startswith('https://')):
+		return
+	link = _trim_magnet_safe(raw_link, 2000) if raw_link.startswith('magnet:?') else _clean_str(raw_link, 2000)
+	if not link:
 		return
 	dictionary['link'] = link
 	dictionary['name'] = _clean_str(dictionary.get('name') or '', 500)
