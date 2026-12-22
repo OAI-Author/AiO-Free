@@ -4,13 +4,13 @@
 
 # AiO-Free — Standalone qBittorrent Search Plugin
 
-> **Version:** `1.1.0` (`#VERSION: 1.1.0`)
+> **Version:** `1.2.0` (`#VERSION: 1.2.0`)
 
 **AiO-Free** is a free, completely standalone single-file search plugin for [qBittorrent](https://www.qbittorrent.org/). It searches **68 public torrent trackers** simultaneously and deduplicates results locally by `info_hash`.
 
 > **Note:** This edition is completely self-contained (`aio_free.py` only — no loader, no auto-updates, no remote workers, and no DHT index). Because it updates rarely, continued availability of individual public trackers is not guaranteed.
 >
-> For the full **!AiO! Search** version with 70+ trackers, automatic rule updates, and optional DHT search, visit **[https://dht.pp.ua](https://dht.pp.ua)** (open client source: [OAI-Author/AiO](https://github.com/OAI-Author/AiO)).
+> For the full **!AiO! Search** version with 70+ trackers, automatic rule updates, and optional DHT search, type **`/full`** in the qBittorrent search box (downloads, RSA-verifies, and installs `!AiO!` side-by-side while keeping `AiO-Free` intact) or visit **[https://dht.pp.ua](https://dht.pp.ua)** (open client source: [OAI-Author/AiO](https://github.com/OAI-Author/AiO)).
 
 ## Contents
 
@@ -41,8 +41,10 @@ Type commands directly into the qBittorrent search box alongside your query (cas
 - `/n=NN` — max results per tracker (`1`–`100`, default `20`).
 - `/oNN` — search only tracker `NN` (multiple allowed, e.g. `/o1 /o2`).
 - `/eNN` — exclude tracker `NN` (multiple allowed, e.g. `/e1 /e2`).
+- `/full` — explicitly download, RSA-2048 verify, and install the full `!AiO! Search` plugin (`aio.py`, `__aio/core.py`, `Config.aio`, signatures, and icon) side-by-side in `nova3/engines/` with automatic rollback on write error (`AiO-Free` and `qBittorrent.ini` are left untouched).
 
 ## Privacy & Security
 
-- Zero project servers, zero update checks, and zero telemetry. By default no files are written to disk; only if you explicitly run `/p=off`, a tiny marker file (`aio_free_perfect.off`) is stored next to `aio_free.py` and removed by `/p=on`.
+- Zero background project servers, zero update checks, and zero telemetry. Only if you explicitly run `/full` does `AiO-Free` connect over HTTPS to `https://dht.pp.ua` (fallback `https://aio-worker2.workacc2026-oai.workers.dev`) to download and RSA-2048 verify the full `!AiO! Search` package.
+- By default no files are written to disk; only if you explicitly run `/p=off`, a tiny marker file (`aio_free_perfect.off`) is stored next to `aio_free.py` and removed by `/p=on`, and only `/full` writes the full `!AiO!` plugin files.
 - Strict TLS by default with `VERIFY_X509_STRICT` cleared for Python 3.13+ Windows certificate compatibility (sites with broken upstream TLS or plain HTTP are tagged `[no-TLS]` / `[HTTP]`), SSRF/DNS-rebinding IP checks, 4 MiB response size cap, and output sanitization. See [`PRIVACY.md`](PRIVACY.md) for details.

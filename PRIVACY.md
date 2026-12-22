@@ -5,13 +5,15 @@
 ## 1. Network Requests
 
 - **Public torrent trackers only:** Search queries are sent directly to the 68 public torrent sites embedded inside `aio_free.py`.
-- **No project backend servers:** `AiO-Free` makes **zero** requests to any project server, worker, update endpoint, announcement service, or DHT index.
+- **No background project backend servers:** During normal searches and `/h`, `AiO-Free` makes **zero** requests to any project server, worker, update endpoint, announcement service, or DHT index.
+- **Explicit `/full` command only:** Only when you explicitly type `/full` in the qBittorrent search box does `AiO-Free` send HTTPS `GET` requests to `https://dht.pp.ua` (fallback `https://aio-worker2.workacc2026-oai.workers.dev`) to download `/plugin/manifest.json`, `/plugin/aio.py`, `/plugin/core.py`, `/plugin/Config.aio`, and `/plugin/aio.ico`. Every executable/config artifact is verified against the hardcoded RSA-2048 public key and SHA-256 checksums before being written to disk.
 - **No telemetry or analytics:** No install, startup, update, or usage data is ever collected or transmitted.
 
 ## 2. Local Files
 
 - During normal searches, `AiO-Free` does not write configuration, cache, key, or log files to disk.
 - Only if you explicitly run `/p=off` to disable smart title/magnet cleanup, a single marker file (`aio_free_perfect.off`) is created next to `aio_free.py`; running `/p=on` deletes it.
+- Only if you explicitly run `/full`, the verified full `!AiO! Search` files (`aio.py`, `Config.aio`, optional `aio.ico`, and `__aio/*`) are installed into the same `nova3/engines/` directory with automatic rollback if any write fails. `AiO-Free` itself and `qBittorrent.ini` are not modified.
 - `sys.dont_write_bytecode = True` is set to avoid creating `__pycache__/*.pyc` files.
 
 ## 3. Built-In Safety Controls
